@@ -44,6 +44,26 @@ type PublicBiz = {
   staff: Staff[]
 }
 
+function NotFound({ slug }: { slug: string }) {
+  return (
+    <div className="min-h-screen bg-sand grid place-items-center px-4">
+      <div className="card w-full max-w-md p-8 text-center">
+        <span className="inline-grid h-12 w-12 place-items-center rounded-2xl bg-mint text-brand mx-auto">
+          <CalendarDays size={22} />
+        </span>
+        <h1 className="font-display text-[22px] mt-3">This booking page is not live</h1>
+        <p className="text-[13px] text-muted mt-2 leading-relaxed">
+          {slug ? `We could not find a business at /book/${slug}. ` : ''}
+          Check the link you were sent, or ask the business to share their booking page again.
+        </p>
+        <p className="text-[12px] text-muted mt-4">
+          Powered by Sema · the assistant that answers when you cannot
+        </p>
+      </div>
+    </div>
+  )
+}
+
 function BookingFlow() {
   const { slug = '' } = useParams()
   const { push } = useToast()
@@ -62,6 +82,7 @@ function BookingFlow() {
   const [payment, setPayment] = useState<Payment | null>(null)
   const [booked, setBooked] = useState<Appointment | null>(null)
   const [busy, setBusy] = useState(false)
+  const [missing, setMissing] = useState(false)
 
   useEffect(() => {
     api
@@ -70,7 +91,7 @@ function BookingFlow() {
         setData(res)
         document.title = `${res.business.name} · Book online`
       })
-      .catch(() => {})
+      .catch(() => setMissing(true))
   }, [slug])
 
   useEffect(() => {
@@ -99,6 +120,8 @@ function BookingFlow() {
     d.setDate(d.getDate() + i)
     return d
   })
+
+  if (missing) return <NotFound slug={slug} />
 
   if (!data) {
     return (

@@ -30,8 +30,8 @@ missed call, an inbound WhatsApp/SMS message, the reminder run, or a full data r
   assistant persona, integrations, mobile app.
 - **Booking page** — 4-step public flow (service → time → details → deposit) per business.
 
-Four seeded workspaces: `lakeview-dental` (clinic), `glow-salon` (salon), `autofix-garage`
-(mechanic), `buildright-contractors` (contractor).
+Four seeded workspaces: `lakeview-dental` (clinic), `glow-and-co` (salon), `njoroge-auto`
+(mechanic), `safibuild` (contractor) — each at `/book/<slug>`.
 
 ## Run it
 
