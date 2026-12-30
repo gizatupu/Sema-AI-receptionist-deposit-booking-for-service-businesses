@@ -4,7 +4,7 @@
   "version": "1.0.0",
   "description": "Sema - AI receptionist and deposit booking suite",
   "scripts": {
-    "start": "npm --prefix web start",
+    "start": "SECOND_PORT=12001 npm --prefix web start",
     "dev": "npm --prefix web dev",
     "build": "npm --prefix web build"
   }

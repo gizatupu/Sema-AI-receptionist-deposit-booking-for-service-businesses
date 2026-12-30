@@ -9,6 +9,7 @@ Kenyan market: M-PESA STK push first, WhatsApp and SMS for the conversation.
 | What | Link |
 | --- | --- |
 | Web workspace | https://work-1-ogrrfdgpuoirzuhf.prod-runtime.all-hands.dev/ |
+| Web workspace (mirror) | https://work-2-ogrrfdgpuoirzuhf.prod-runtime.all-hands.dev/ |
 | Public booking page | https://work-1-ogrrfdgpuoirzuhf.prod-runtime.all-hands.dev/book/lakeview-dental |
 | Android app (APK) | https://work-1-ogrrfdgpuoirzuhf.prod-runtime.all-hands.dev/download/sema.apk |
 
@@ -35,11 +36,14 @@ Four seeded workspaces: `lakeview-dental` (clinic), `glow-salon` (salon), `autof
 ## Run it
 
 ```bash
-cd server && python -m uvicorn main:app --host 0.0.0.0 --port 12000
-cd web && npm install && npm run dev     # or: npm run build (served by the API)
+npm start          # builds web/dist if missing, installs server deps, serves 12000 + 12001
+npm run dev        # vite dev server with HMR, proxying the API on 12000
 ```
 
-The API serves `web/dist` when it exists, so a build is all you need for a single-port deploy.
+`npm start` is the single entrypoint: it installs `server/requirements.txt` when the interpreter is
+missing FastAPI/uvicorn/httpx, builds the client if needed, then runs the API which serves
+`web/dist` plus `/download/sema.apk`. Run it detached so it survives the shell:
+`setsid nohup npm start > /tmp/sema.log 2>&1 < /dev/null &`
 
 ## Android app
 

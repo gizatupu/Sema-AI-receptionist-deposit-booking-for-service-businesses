@@ -14,13 +14,31 @@ if (!existsSync(resolve(webDir, 'dist', 'index.html'))) {
 }
 
 const python = process.env.PYTHON || 'python3'
+
+const depsOk = spawnSync(python, ['-c', 'import fastapi, uvicorn, httpx'], { cwd: serverDir }).status === 0
+if (!depsOk) {
+  console.log('Installing server dependencies...')
+  const install = spawnSync(python, ['-m', 'pip', 'install', '-r', 'requirements.txt'], {
+    cwd: serverDir,
+    stdio: 'inherit',
+  })
+  if (install.status !== 0) process.exit(install.status ?? 1)
+}
+
+const listen = (p) =>
+  spawn(python, ['-m', 'uvicorn', 'main:app', '--host', '0.0.0.0', '--port', p], {
+    cwd: serverDir,
+    stdio: 'inherit',
+  })
+
 console.log(`Sema on http://localhost:${port}`)
-const api = spawn(python, ['-m', 'uvicorn', 'main:app', '--host', '0.0.0.0', '--port', port], {
-  cwd: serverDir,
-  stdio: 'inherit',
-})
+const children = [listen(port)]
+if (process.env.SECOND_PORT) {
+  console.log(`Also on http://localhost:${process.env.SECOND_PORT}`)
+  children.push(listen(process.env.SECOND_PORT))
+}
 
 for (const signal of ['SIGINT', 'SIGTERM']) {
-  process.on(signal, () => api.kill(signal))
+  process.on(signal, () => children.forEach((child) => child.kill(signal)))
 }
-api.on('exit', (code) => process.exit(code ?? 0))
+children.forEach((child) => child.on('exit', (code) => process.exit(code ?? 0)))
