@@ -226,7 +226,7 @@ function BookingFlow() {
         </div>
       </div>
 
-      <div className="px-4 -mt-4 pb-10">
+      <div className="px-4 pt-3 pb-10">
         <div className="card p-4">
           <div className="flex items-center gap-1.5 mb-3">
             {['Service', 'Time', 'Details', 'Deposit'].map((label, i) => (

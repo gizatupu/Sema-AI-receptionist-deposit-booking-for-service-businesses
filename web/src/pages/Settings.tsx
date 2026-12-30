@@ -567,7 +567,7 @@ export default function SettingsPage() {
               </span>
               <div>
                 <p className="font-display text-lg leading-tight">Sema for Android</p>
-                <p className="text-[11px] text-muted">Version 1.0 · 100% offline shell</p>
+                <p className="text-[11px] text-muted">Version 1.0 · Android 5.0+ · 12 KB</p>
               </div>
             </div>
             <a href="/download/sema.apk" className="btn-primary w-full mt-4">
