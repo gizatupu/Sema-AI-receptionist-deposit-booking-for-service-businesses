@@ -222,3 +222,113 @@ export type Bootstrap = {
   businesses: { id: string; slug: string; name: string; type: string; emoji: string; accent: string }[]
   server_time: string
 }
+
+export type Provider = {
+  id: string
+  slug: string
+  name: string
+  type: string
+  owner_name: string
+  phone: string
+  email: string
+  address: string
+  city: string
+  accent: string
+  emoji: string
+  plan: 'starter' | 'growth' | 'scale'
+  plan_label: string
+  monthly_fee: number
+  status: 'active' | 'trial' | 'paused'
+  commission_pct: number
+  notes: string
+  trial_until: string
+  created_at: string
+  last_payment_at: string
+  currency: string
+  tagline: string
+  deposit_pct: number
+  min_deposit: number
+  cancel_window_hours: number
+  reschedule_limit: number
+  no_show_fee_pct: number
+  ai_name: string
+  whatsapp_number: string
+  m_gross: number
+  m_refunds: number
+  m_fees: number
+  m_paid_out: number
+  m_awaiting: number
+  m_balance: number
+  m_transactions: number
+  m_no_show_fees: number
+  s_bookings: number
+  s_completed: number
+  s_no_shows: number
+  s_no_show_rate: number
+  s_customers: number
+  s_services: number
+  s_staff: number
+  s_held: number
+}
+
+export type ProviderDetail = Provider & {
+  services: Service[]
+  staff: Staff[]
+  payments: Payment[]
+  payouts: Payout[]
+  upcoming: { id: string; start_at: string; status: string; code: string }[]
+}
+
+export type Payout = {
+  id: string
+  business_id: string
+  amount: number
+  currency: string
+  method: string
+  reference: string
+  note: string
+  status: string
+  period_start: string
+  period_end: string
+  created_at: string
+}
+
+export type LedgerEntry = {
+  id: string
+  kind: 'payment' | 'refund' | 'payout'
+  at: string
+  provider: string
+  provider_slug: string
+  business_id: string
+  customer: string
+  amount: number
+  currency: string
+  status: string
+  method: string
+  reference: string
+  purpose: string
+  note: string
+  fee: number
+}
+
+export type AdminOverview = {
+  window_days: number
+  kpis: {
+    providers: number
+    providers_active: number
+    providers_paused: number
+    gross: number
+    refunds: number
+    platform_fees: number
+    mrr: number
+    earnings: number
+    payouts: number
+    balance: number
+    bookings: number
+  }
+  series: { date: string; label: string; gross: number; fees: number; refunds: number }[]
+  plan_mix: { plan: string; label: string; providers: number; mrr: number }[]
+  attention: { id: string; slug: string; name: string; status: string; plan_label: string; m_balance: number; notes: string; trial_until: string }[]
+  top_providers: Provider[]
+  activity: Activity[]
+}

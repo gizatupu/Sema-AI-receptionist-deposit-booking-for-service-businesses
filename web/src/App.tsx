@@ -21,6 +21,7 @@ import {
   Play,
   Settings as SettingsIcon,
   Smartphone,
+  Building2,
   Sparkles,
   Workflow,
   Zap,
@@ -34,6 +35,7 @@ import CalendarPage from './pages/Calendar'
 import PaymentsPage from './pages/Payments'
 import AutomationsPage from './pages/Automations'
 import SettingsPage from './pages/Settings'
+import AdminPage from './pages/Admin'
 import PublicBooking from './pages/PublicBooking'
 import { DemoStudio } from './components/DemoStudio'
 
@@ -171,6 +173,10 @@ function Sidebar({ onDemo }: { onDemo: () => void }) {
           <span className="flex-1 text-left">Demo studio</span>
           <span className="chip bg-clay/20 text-clay-100 !text-[10px] text-orange-200">live</span>
         </button>
+        <NavLink to="/admin" className={({ isActive }) => `sidebar-link ${isActive ? 'active' : ''}`}>
+          <Building2 size={17} strokeWidth={1.9} />
+          <span className="flex-1 text-left">Platform console</span>
+        </NavLink>
         <a href={`/book/${business.slug}`} target="_blank" rel="noreferrer" className="sidebar-link !text-mint/70">
           <ExternalLink size={17} strokeWidth={1.9} />
           <span className="flex-1 text-left">Booking page</span>
@@ -226,6 +232,7 @@ function MobileNav({ onDemo }: { onDemo: () => void }) {
 
 function TopBar({ onDemo }: { onDemo: () => void }) {
   const { business, businesses, slug, setSlug } = useApp()
+  const navigate = useNavigate()
   const [open, setOpen] = useState(false)
   const [showInstall, setShowInstall] = useState(false)
   return (
@@ -275,6 +282,15 @@ function TopBar({ onDemo }: { onDemo: () => void }) {
                 >
                   <Smartphone size={15} /> Get the Android app
                 </button>
+                <button
+                  onClick={() => {
+                    setOpen(false)
+                    navigate('/admin')
+                  }}
+                  className="w-full flex items-center gap-2 px-3 py-2.5 text-left border-t border-line text-sm"
+                >
+                  <Building2 size={15} /> Platform console
+                </button>
               </div>
             </>
           )}
@@ -323,6 +339,7 @@ function Shell() {
             <Route path="/payments" element={<PaymentsPage />} />
             <Route path="/automations" element={<AutomationsPage />} />
             <Route path="/settings" element={<SettingsPage />} />
+            <Route path="/admin" element={<AdminPage />} />
             <Route path="*" element={<NotFound onHome={() => navigate('/')} />} />
           </Routes>
         </main>

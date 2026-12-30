@@ -7,6 +7,14 @@ from db import (init_db, insert, iso, jdumps, log_activity, new_id, now, parse, 
 
 random.seed(7)
 
+# Commercial terms per provider: plan, account status, platform commission on collected money.
+PROVIDER_TERMS = {
+    "biz_lakeview": ("scale", "active", 1.5, "Group practice. Wants multi-location billing next quarter."),
+    "biz_glow": ("growth", "active", 2.5, "Two chairs, heavy weekend load. Paid up to date."),
+    "biz_auto": ("growth", "trial", 2.5, "Trial started on the 14-day offer. Needs tow-truck service added."),
+    "biz_safibuild": ("starter", "paused", 3.5, "Paused over the holidays, expected back in January."),
+}
+
 BUSINESSES = [
     {
         "id": "biz_lakeview", "slug": "lakeview-dental", "name": "Lakeview Dental Studio",
@@ -317,6 +325,7 @@ ACTIVITIES = [
 
 
 def seed_business(meta: dict) -> None:
+    terms = PROVIDER_TERMS.get(meta["id"], ("growth", "active", 2.5, ""))
     business = {
         "id": meta["id"], "slug": meta["slug"], "name": meta["name"], "type": meta["type"],
         "owner_name": meta["owner_name"], "phone": meta["phone"], "email": meta["email"],
@@ -331,6 +340,8 @@ def seed_business(meta: dict) -> None:
         "mpesa_shortcode": meta["mpesa_shortcode"], "mpesa_env": meta["mpesa_env"],
         "stripe_connected": meta["stripe_connected"], "whatsapp_number": meta["whatsapp_number"],
         "voice_number": meta["voice_number"], "created_at": iso(now() - timedelta(days=120)),
+        "plan": terms[0], "status": terms[1], "commission_pct": terms[2], "notes": terms[3],
+        "trial_until": iso(now() + timedelta(days=6)) if terms[1] == "trial" else "",
     }
     insert("businesses", business)
 
@@ -357,6 +368,7 @@ def seed_business(meta: dict) -> None:
         customers.append({**c, "tags": jdumps(tags), "notes": notes})
 
     seed_appointments(business, services, staff, customers)
+    seed_payouts(business)
     seed_no_shows(business)
     seed_automations(business)
     if business["id"] == "biz_lakeview":
@@ -365,6 +377,23 @@ def seed_business(meta: dict) -> None:
         seed_activities(business)
     else:
         seed_light_calls(business, customers)
+
+
+def seed_payouts(business) -> None:
+    """Platform-to-provider settlements, so the money story balances."""
+    if business["status"] == "paused":
+        return
+    for idx, days_ago in enumerate((18, 5)):
+        amount = round(28000 + idx * 12000 + random.randint(0, 9000), 2)
+        insert("payouts", {
+            "id": new_id("pot"), "business_id": business["id"], "amount": amount,
+            "currency": business["currency"], "method": "M-PESA B2B",
+            "reference": f"B2B{random.randint(100000, 999999)}",
+            "note": "Weekly settlement" if idx else "Fortnightly settlement",
+            "status": "paid", "period_start": iso(now() - timedelta(days=days_ago + 7)),
+            "period_end": iso(now() - timedelta(days=days_ago)),
+            "created_at": iso(now() - timedelta(days=days_ago)),
+        })
 
 
 def seed_appointments(business, services, staff, customers) -> None:
@@ -410,6 +439,7 @@ def seed_appointments(business, services, staff, customers) -> None:
             except ValueError:
                 continue
             if dep_status in ("held", "captured", "forfeited", "refunded"):
+                paid_at = iso(min(start - timedelta(days=2), now()))
                 pay_status = {"held": "success", "captured": "success", "forfeited": "success", "refunded": "refunded"}[dep_status]
                 insert("payments", {
                     "id": new_id("pay"), "business_id": business["id"], "appointment_id": appt["id"],
@@ -418,8 +448,8 @@ def seed_appointments(business, services, staff, customers) -> None:
                     "ref": "", "msisdn": "".join(ch for ch in cust["phone"] if ch.isdigit()),
                     "receipt": "S" + "".join(random.choice("ABCDEFGHJKLMNPQRSTUVWXYZ0123456789") for _ in range(9)),
                     "checkout_id": f"ws_CO_{random.randint(10**10, 10**11)}", "purpose": "deposit",
-                    "note": "Customer approved on handset", "created_at": iso(start - timedelta(days=2)),
-                    "updated_at": iso(start - timedelta(days=2)),
+                    "note": "Customer approved on handset", "created_at": paid_at,
+                    "updated_at": paid_at,
                 })
                 update("appointments", appt["id"], {"deposit_ref": "seeded"})
             elif dep_status == "awaiting" and random.random() < 0.6:
@@ -552,7 +582,8 @@ def seed_all(force: bool = False) -> None:
         return
     if force:
         for table in ("businesses", "services", "staff", "customers", "appointments", "payments",
-                      "conversations", "messages", "calls", "activities", "reminders", "automations"):
+                      "conversations", "messages", "calls", "activities", "reminders", "automations",
+                      "payouts"):
             from db import execute
             execute(f"DELETE FROM {table}")
     for meta in BUSINESSES:

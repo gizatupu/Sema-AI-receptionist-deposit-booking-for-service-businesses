@@ -87,7 +87,14 @@ CREATE TABLE IF NOT EXISTS automations (
   channel TEXT, enabled INTEGER, config TEXT, sort INTEGER
 );
 
+CREATE TABLE IF NOT EXISTS payouts (
+  id TEXT PRIMARY KEY, business_id TEXT NOT NULL, amount REAL, currency TEXT,
+  method TEXT, reference TEXT, note TEXT, status TEXT, period_start TEXT,
+  period_end TEXT, created_at TEXT
+);
+
 CREATE INDEX IF NOT EXISTS idx_appt_biz_start ON appointments(business_id, start_at);
+CREATE INDEX IF NOT EXISTS idx_payout_biz ON payouts(business_id, created_at);
 CREATE INDEX IF NOT EXISTS idx_msg_conv ON messages(conversation_id, at);
 CREATE INDEX IF NOT EXISTS idx_rem_send ON reminders(status, send_at);
 """
@@ -115,9 +122,27 @@ def connect() -> sqlite3.Connection:
     return conn
 
 
+# Columns added after the first release; kept here so existing databases migrate in place.
+PROVIDER_COLUMNS = {
+    "plan": "TEXT DEFAULT 'growth'",
+    "status": "TEXT DEFAULT 'active'",
+    "commission_pct": "REAL DEFAULT 2.5",
+    "notes": "TEXT DEFAULT ''",
+    "trial_until": "TEXT DEFAULT ''",
+}
+
+
+def _migrate(conn: sqlite3.Connection) -> None:
+    have = {r["name"] for r in conn.execute("PRAGMA table_info(businesses)")}
+    for name, spec in PROVIDER_COLUMNS.items():
+        if name not in have:
+            conn.execute(f"ALTER TABLE businesses ADD COLUMN {name} {spec}")
+
+
 def init_db() -> None:
     conn = connect()
     conn.executescript(SCHEMA)
+    _migrate(conn)
     conn.commit()
     conn.close()
 
